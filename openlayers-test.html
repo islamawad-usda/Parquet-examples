@@ -21,17 +21,13 @@
   <div id="map"></div>
   <p id="data-status">Loading GeoParquet data...</p>
 
-  <p>Click a county on the map to view its records.</p>
-  <label for="county">County:</label>
-  <select id="county"></select>
-  <p id="record-count"></p>
+  <p id="record-count">Click a county on the map to view its records.</p>
   <pre id="records"></pre>
 
   <script src="https://cdn.jsdelivr.net/npm/ol@10.11.0/dist/ol.js"></script>
   <script type="module">
     const status = document.getElementById("status");
     const dataStatus = document.getElementById("data-status");
-    const countySelect = document.getElementById("county");
     const recordCount = document.getElementById("record-count");
     const records = document.getElementById("records");
 
@@ -117,41 +113,29 @@
         maxZoom: 8,
       });
 
-      countyCodes.forEach((code) => {
-        const option = document.createElement("option");
-        option.value = code;
-        option.textContent = code;
-        countySelect.appendChild(option);
-      });
+      function showRecords(feature) {
+        const countyCode = String(feature.getId());
+        const countyName = feature.get("NAME");
 
-      function showRecords() {
         const selectedRows = rows.filter((row) =>
-          String(row.county_fips) === countySelect.value
+          String(row.county_fips) === countyCode
         );
 
         recordCount.textContent =
-          `${selectedRows.length} records for county ${countySelect.value}`;
+          `${countyName} County (${countyCode}) - ${selectedRows.length} records`;
 
         records.textContent = selectedRows.map((row) =>
           `${row.date} | ${row.temperature_f}°F`
         ).join("\n");
       }
 
-      countySelect.addEventListener("change", showRecords);
-
       map.on("singleclick", (event) => {
         const feature = map.forEachFeatureAtPixel(event.pixel, (feature) => feature);
 
-        if (feature) {
-          const countyCode = String(feature.getId());
-
-          if (countyCodes.includes(countyCode)) {
-            countySelect.value = countyCode;
-            showRecords();
-          }
+        if (feature && countyCodes.includes(String(feature.getId()))) {
+          showRecords(feature);
         }
       });
-      showRecords();
 
       dataStatus.textContent =
         `Loaded ${rows.length} records. Showing ${countyFeatures.length} county boundaries.`;
