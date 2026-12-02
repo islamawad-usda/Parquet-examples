@@ -21,6 +21,7 @@
   <div id="map"></div>
   <p id="data-status">Loading GeoParquet data...</p>
 
+  <p>Click a county on the map to view its records.</p>
   <label for="county">County:</label>
   <select id="county"></select>
   <p id="record-count"></p>
@@ -137,6 +138,19 @@
       }
 
       countySelect.addEventListener("change", showRecords);
+
+      map.on("singleclick", (event) => {
+        const feature = map.forEachFeatureAtPixel(event.pixel, (feature) => feature);
+
+        if (feature) {
+          const countyCode = String(feature.getId());
+
+          if (countyCodes.includes(countyCode)) {
+            countySelect.value = countyCode;
+            showRecords();
+          }
+        }
+      });
       showRecords();
 
       dataStatus.textContent =
